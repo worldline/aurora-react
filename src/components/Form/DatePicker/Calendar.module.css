@@ -35,6 +35,28 @@
   flex: 1;
 }
 
+.month-year-pickers {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  gap: var(--au-spacing-xs);
+  flex: 1;
+}
+
+.month-year-pickers .month-picker,
+.month-year-pickers .year-picker {
+  flex: 0 0 auto;
+}
+
+.month-year-pickers .month-picker {
+  width: var(--au-size-component-6xl);
+}
+
+.month-year-pickers .year-picker {
+  width: var(--au-size-component-7xl);
+}
+
 .nav-button {
   display: flex;
   justify-content: center;

@@ -97,6 +97,16 @@ const meta: Meta<typeof DatePicker> = {
         category: 'Behaviour',
       },
     },
+    yearNavigation: {
+      control: 'boolean',
+      description:
+        'Enables year navigation: the month and year heading of the calendar is replaced by month and year selects, to jump quickly to a distant date.',
+      table: {
+        defaultValue: { summary: 'false' },
+        type: { summary: 'boolean' },
+        category: 'Behaviour',
+      },
+    },
     optionalLabel: {
       control: 'text',
       description:
@@ -188,5 +198,13 @@ export const WithoutLabel: Story = {
   args: {
     label: undefined,
     'aria-label': 'Pick a date',
+  },
+}
+
+export const WithYearNavigation: Story = {
+  args: {
+    defaultValue: parseDate('2026-03-16'),
+    defaultOpen: true,
+    yearNavigation: true,
   },
 }

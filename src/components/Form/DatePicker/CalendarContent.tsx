@@ -13,9 +13,12 @@ import {
   type CalendarGridProps,
   CalendarHeaderCell,
   type CalendarHeaderCellProps,
+  CalendarMonthPicker,
+  CalendarYearPicker,
   Heading,
 } from 'react-aria-components'
 
+import { Select, SelectItem } from '@/components/Form/Select'
 import { ChevronBackwardIcon, ChevronForwardIcon } from '@/components/icons'
 import { Typography } from '@/components/Typography'
 
@@ -38,19 +41,60 @@ interface CalendarContentProps {
   calendarCellProps?: Omit<CalendarCellProps, 'children' | 'date'>
 }
 
+interface CalendarContentInternalProps extends CalendarContentProps {
+  /** Replaces the month and year heading with month and year selects. */
+  yearNavigation?: boolean
+}
+
 const CalendarContent = ({
   calendarGridProps,
   calendarGridBodyProps,
   calendarGridHeaderProps,
   calendarHeaderCellProps,
   calendarCellProps,
-}: CalendarContentProps) => (
+  yearNavigation = false,
+}: CalendarContentInternalProps) => (
   <>
     <header className={calendarStyles.header}>
       <Button slot="previous" className={calendarStyles['nav-button']}>
         <ChevronBackwardIcon aria-hidden size={24} />
       </Button>
-      <Heading className={calendarStyles.heading} />
+      {yearNavigation ? (
+        <div className={calendarStyles['month-year-pickers']}>
+          <CalendarMonthPicker format="short">
+            {({ items: months, ...monthSelectProps }) => (
+              <Select
+                {...monthSelectProps}
+                size="small"
+                className={calendarStyles['month-picker']}
+              >
+                {months.map((month) => (
+                  <SelectItem key={month.id} id={month.id}>
+                    {month.formatted}
+                  </SelectItem>
+                ))}
+              </Select>
+            )}
+          </CalendarMonthPicker>
+          <CalendarYearPicker visibleYears={200}>
+            {({ items: years, ...yearSelectProps }) => (
+              <Select
+                {...yearSelectProps}
+                size="small"
+                className={calendarStyles['year-picker']}
+              >
+                {years.map((year) => (
+                  <SelectItem key={year.id} id={year.id}>
+                    {year.formatted}
+                  </SelectItem>
+                ))}
+              </Select>
+            )}
+          </CalendarYearPicker>
+        </div>
+      ) : (
+        <Heading className={calendarStyles.heading} />
+      )}
       <Button slot="next" className={calendarStyles['nav-button']}>
         <ChevronForwardIcon aria-hidden size={24} />
       </Button>

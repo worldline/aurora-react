@@ -53,6 +53,12 @@ interface DatePickerProps extends CalendarContentProps {
    * @default 'polite'
    */
   announceError?: 'polite' | 'assertive' | false
+  /**
+   * Enables year navigation: the month and year heading of the calendar is
+   * replaced by month and year selects, to jump quickly to a distant date.
+   * @default false
+   */
+  yearNavigation?: boolean
 }
 type Props = DatePickerProps &
   FieldRequirementProps &
@@ -68,6 +74,7 @@ const DatePicker = ({
   tooltipTriggerAriaLabel,
   error,
   announceError = 'polite',
+  yearNavigation = false,
   calendarGridProps,
   calendarGridBodyProps,
   calendarGridHeaderProps,
@@ -122,6 +129,7 @@ const DatePicker = ({
             )}
           >
             <CalendarContent
+              yearNavigation={yearNavigation}
               calendarGridProps={calendarGridProps}
               calendarGridBodyProps={calendarGridBodyProps}
               calendarGridHeaderProps={calendarGridHeaderProps}

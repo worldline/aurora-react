@@ -250,6 +250,164 @@ describe('DatePicker Component', () => {
     })
   })
 
+  describe('Month and year pickers', () => {
+    const openCalendar = async (
+      user: ReturnType<typeof userEvent.setup>,
+    ): Promise<void> => {
+      await user.click(screen.getByRole('button', { name: /calendar/i }))
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    test('should not render the pickers by default', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      render(
+        <DatePicker label="Date" defaultValue={parseDate(MOCK_START_DATE)} />,
+      )
+
+      await openCalendar(user)
+
+      expect(
+        screen.queryByRole('button', { name: /^month/i }),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /^year/i }),
+      ).not.toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: /March 2026/ })).toBeVisible()
+    })
+
+    test('should render month and year pickers showing the focused date', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      render(
+        <DatePicker
+          label="Date"
+          defaultValue={parseDate(MOCK_START_DATE)}
+          yearNavigation
+        />,
+      )
+
+      await openCalendar(user)
+
+      expect(screen.getByRole('button', { name: /month/i })).toHaveTextContent(
+        'Mar',
+      )
+      expect(screen.getByRole('button', { name: /year/i })).toHaveTextContent(
+        '2026',
+      )
+    })
+
+    test('should move the calendar to the chosen month and year', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      render(
+        <DatePicker
+          label="Date"
+          defaultValue={parseDate(MOCK_START_DATE)}
+          yearNavigation
+        />,
+      )
+      await openCalendar(user)
+
+      await user.click(screen.getByRole('button', { name: /month/i }))
+      await user.click(screen.getByRole('option', { name: 'Nov' }))
+      await user.click(screen.getByRole('button', { name: /year/i }))
+      await user.click(screen.getByRole('option', { name: '2030' }))
+
+      expect(screen.getByRole('grid', { name: /November 2030/ })).toBeVisible()
+      expect(screen.getByRole('button', { name: /month/i })).toHaveTextContent(
+        'Nov',
+      )
+    })
+
+    test('should keep the pickers in sync when paging with the navigation buttons', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      render(
+        <DatePicker
+          label="Date"
+          defaultValue={parseDate(MOCK_START_DATE)}
+          yearNavigation
+        />,
+      )
+      await openCalendar(user)
+
+      // React Aria also renders a visually hidden "Next" button after the grid,
+      // the visible header button comes first in the DOM.
+      const [nextMonthButton] = screen.getAllByRole('button', { name: 'Next' })
+      await user.click(nextMonthButton)
+
+      expect(screen.getByRole('button', { name: /month/i })).toHaveTextContent(
+        'Apr',
+      )
+    })
+
+    test('should not change the value when the month or year changes (state held by parent)', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      const handleChange = vi.fn()
+      render(
+        <DatePicker
+          label="Date"
+          value={parseDate(MOCK_START_DATE)}
+          onChange={handleChange}
+          yearNavigation
+        />,
+      )
+      await openCalendar(user)
+
+      await user.click(screen.getByRole('button', { name: /month/i }))
+      await user.click(screen.getByRole('option', { name: 'Nov' }))
+
+      expect(handleChange).not.toHaveBeenCalled()
+      expect(screen.getByRole('grid', { name: /November 2026/ })).toBeVisible()
+    })
+
+    test('should keep the calendar open when a picker popover is used', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      render(
+        <DatePicker
+          label="Date"
+          defaultValue={parseDate(MOCK_START_DATE)}
+          yearNavigation
+        />,
+      )
+      await openCalendar(user)
+
+      await user.click(screen.getByRole('button', { name: /month/i }))
+      await user.click(screen.getByRole('option', { name: 'Jun' }))
+
+      expect(screen.getByRole('grid', { name: /June 2026/ })).toBeVisible()
+    })
+
+    test('should only offer years within minValue and maxValue', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      render(
+        <DatePicker
+          label="Date"
+          defaultValue={parseDate(MOCK_START_DATE)}
+          minValue={parseDate('2025-01-01')}
+          maxValue={parseDate('2027-12-31')}
+          yearNavigation
+        />,
+      )
+      await openCalendar(user)
+
+      await user.click(screen.getByRole('button', { name: /year/i }))
+
+      expect(screen.getByRole('option', { name: '2025' })).toBeVisible()
+      expect(screen.getByRole('option', { name: '2027' })).toBeVisible()
+      expect(
+        screen.queryByRole('option', { name: '2024' }),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('option', { name: '2028' }),
+      ).not.toBeInTheDocument()
+    })
+  })
+
   describe('Tooltip', () => {
     test('renders tooltip trigger when tooltip is provided', () => {
       render(
