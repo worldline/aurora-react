@@ -19,11 +19,12 @@
   },
   "scope": {
     "directory": "src/assets/icons/basics",
-    "fileCount": 76,
+    "fileCount": 77,
     "note": "Only the listed outlined Google SVGs are covered by this provenance hash check. Custom, brand, filled, and unresolved assets are not validated by this manifest."
   },
   "files": {
     "account-balance": "919bfe35fdf53719ba0c95e6dd530ee4d1a7689d1b717bb80d42cf4a02a1bb98",
+    "account-balance-wallet": "93d24ae4ff9536bd5d0ca84ca8605fec1c2ff849757a4fe6cc603a93e3cfb456",
     "account-circle-off": "568e38a75e1d4bb0652b0403c4dcfeba756b42a91f5aec582e3b496e09804025",
     "account-circle": "80b111592fbf1e260e68564d402635c6aa4fe3d6042fd8d75034b898072dd83c",
     "add-circle": "2d083efed22961bf9e7063e6be1a968952488ed49bfe210981b76fe00b78e971",

@@ -285,10 +285,6 @@ const CompositeTemplate = () => {
       triggerAriaLabel="Select date range"
       sheetTitle="Select date range"
       closeLabel="Close"
-      defaultValue={{
-        start: parseDate('2026-08-01'),
-        end: parseDate('2026-08-30'),
-      }}
       defaultPreset={{
         id: 'last-month',
         label: 'Last month',
@@ -328,10 +324,7 @@ const CompositeDisabledTemplate = () => {
       sheetTitle="Select date range"
       closeLabel="Close"
       isDisabled
-      defaultValue={{
-        start: parseDate('2026-08-01'),
-        end: parseDate('2026-08-30'),
-      }}
+
       defaultPreset={{
         id: 'last-month',
         label: 'Last month',
@@ -371,10 +364,7 @@ const CompositeReadOnlyTemplate = () => {
       sheetTitle="Select date range"
       closeLabel="Close"
       isReadOnly
-      defaultValue={{
-        start: parseDate('2026-08-01'),
-        end: parseDate('2026-08-30'),
-      }}
+
       defaultPreset={{
         id: 'last-month',
         label: 'Last month',
@@ -414,10 +404,7 @@ const CompositeWithoutDateFieldTemplate = () => {
       triggerAriaLabel="Select date range"
       sheetTitle="Select date range"
       closeLabel="Close"
-      defaultValue={{
-        start: parseDate('2026-08-01'),
-        end: parseDate('2026-08-30'),
-      }}
+
       defaultPreset={{
         id: 'last-month',
         label: 'Last month',
@@ -456,10 +443,6 @@ const CompositeWithoutActionsTemplate = () => {
       triggerAriaLabel="Select date range"
       sheetTitle="Select date range"
       closeLabel="Close"
-      defaultValue={{
-        start: parseDate('2026-08-01'),
-        end: parseDate('2026-08-30'),
-      }}
     />
   )
 }

@@ -8,7 +8,7 @@ import styles from './DateRangePickerComposite.module.css'
 
 /** Renders start date input, arrow icon, and end date input in a styled group. */
 const DateRangeInputGroup = () => (
-  <Group className={styles['input-wrapper']} inert>
+  <Group className={styles['input-wrapper']}>
     <DateInput slot="start" className={styles['date-input']}>
       {(segment) => (
         <DateSegment segment={segment} className={styles.segment} />
