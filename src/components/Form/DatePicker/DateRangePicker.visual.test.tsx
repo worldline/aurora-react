@@ -1,5 +1,5 @@
 import { composeStories } from '@storybook/react'
-import { describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { themes } from '@/__tests__/ThemeWrapper'
@@ -31,6 +31,14 @@ const openCompositeSheet = async () => {
 }
 
 describe('DateRangePicker', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2025-01-15T12:00:00') })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   describe.each(themes)('%s mode', (theme) => {
     test('small', async () => {
       await render(<Small />, theme)

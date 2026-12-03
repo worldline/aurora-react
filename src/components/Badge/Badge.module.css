@@ -1,0 +1,65 @@
+.badge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: var(--au-radius-xs);
+}
+
+.dot {
+  width: var(--au-size-component-3xs);
+  height: var(--au-size-component-3xs);
+}
+
+.count {
+  min-width: var(--au-size-component-2xs);
+  min-height: var(--au-size-component-2xs);
+  padding: 0 var(--au-spacing-3xs);
+}
+
+.high {
+  background-color: var(--au-surface-danger-solid);
+}
+
+.low {
+  background-color: var(--au-surface-brand-solid-hover);
+}
+
+.data-primary {
+  background-image: linear-gradient(
+    to bottom,
+    var(--au-surface-data-primary-gradient-start),
+    var(--au-surface-data-primary-gradient-end)
+  );
+}
+
+.data-secondary {
+  background-image: linear-gradient(
+    to bottom,
+    var(--au-surface-data-secondary-gradient-start),
+    var(--au-surface-data-secondary-gradient-end)
+  );
+}
+
+.data-tertiary {
+  background-image: linear-gradient(
+    to bottom,
+    var(--au-surface-data-tertiary-gradient-start),
+    var(--au-surface-data-tertiary-gradient-end)
+  );
+}
+
+.data-quaternary {
+  background-image: linear-gradient(
+    to bottom,
+    var(--au-surface-data-quaternary-gradient-start),
+    var(--au-surface-data-quaternary-gradient-end)
+  );
+}
+
+.data-past {
+  background-image: linear-gradient(
+    to bottom,
+    var(--au-surface-data-reference-gradient-start),
+    var(--au-surface-data-reference-gradient-end)
+  );
+}

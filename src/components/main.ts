@@ -1,4 +1,5 @@
 export { Alert } from './Alert'
+export { Badge, type BadgeEmphasis, type BadgeType } from './Badge'
 export {
   BottomSheet,
   type Action as BottomSheetAction,
