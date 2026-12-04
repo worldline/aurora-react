@@ -1,6 +1,10 @@
 'use client'
 
-import { getLocalTimeZone, today } from '@internationalized/date'
+import {
+  getLocalTimeZone,
+  toCalendarDate,
+  today,
+} from '@internationalized/date'
 import { announce } from '@react-aria/live-announcer'
 import type { RangeValue } from '@react-types/shared'
 import cn from 'classnames'
@@ -40,15 +44,34 @@ const formatDateValue = (date: DateValue): string => {
 const defaultFormatRange = (range: RangeValue<DateValue>): string =>
   `From ${formatDateValue(range.start)} to ${formatDateValue(range.end)}`
 
-const computePresetRange = (duration: {
-  years?: number
-  months?: number
-  weeks?: number
-  days?: number
-}): RangeValue<DateValue> => {
-  const end = today(getLocalTimeZone())
+const computePresetRange = (
+  duration: {
+    years?: number
+    months?: number
+    weeks?: number
+    days?: number
+  },
+  maxValue?: DateValue | null,
+): RangeValue<DateValue> => {
+  const todayDate = today(getLocalTimeZone())
+  const maxDate = maxValue ? toCalendarDate(maxValue) : undefined
+  const end = maxDate && maxDate.compare(todayDate) < 0 ? maxDate : todayDate
   const start = end.subtract(duration)
   return { start, end }
+}
+
+/** Caps both ends of a range at maxValue; always returns a new object. */
+const clampRangeToMax = (
+  range: RangeValue<DateValue>,
+  maxValue?: DateValue | null,
+): RangeValue<DateValue> => {
+  if (!maxValue) {
+    return range
+  }
+  const maxDate = toCalendarDate(maxValue)
+  const capDate = (date: DateValue): DateValue =>
+    toCalendarDate(date).compare(maxDate) > 0 ? maxDate : date
+  return { start: capDate(range.start), end: capDate(range.end) }
 }
 
 const DateRangePickerComposite = ({
@@ -78,6 +101,7 @@ const DateRangePickerComposite = ({
   value: valueProp,
   defaultValue,
   onChange,
+  maxValue,
   ...restProps
 }: DateRangePickerInternalProps) => {
   const id = useId()
@@ -88,6 +112,7 @@ const DateRangePickerComposite = ({
     }
   }, [error, announceError])
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const isEditingFieldRef = useRef(false)
   const [isOpen, setIsOpen] = useState(false)
   const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY)
 
@@ -124,12 +149,17 @@ const DateRangePickerComposite = ({
     setIsOpen(true)
   }
 
-  const handleDraftChange = (newValue: RangeValue<DateValue> | null): void => {
+  const handleDraftChange = (rawValue: RangeValue<DateValue> | null): void => {
+    // Typing a date past maxValue is capped instead of kept as invalid input
+    const newValue = rawValue && clampRangeToMax(rawValue, maxValue)
     setDraftValue(newValue)
     setDraftPresetId(undefined)
     if (!actions && newValue !== null) {
       commitRange(newValue, undefined)
-      setIsOpen(false)
+      // Keep the popover open while the user is typing in the date field
+      if (!isEditingFieldRef.current) {
+        setIsOpen(false)
+      }
     }
   }
 
@@ -138,7 +168,7 @@ const DateRangePickerComposite = ({
     if (!matchedPreset) {
       return
     }
-    const range = computePresetRange(matchedPreset.duration)
+    const range = computePresetRange(matchedPreset.duration, maxValue)
     setDraftValue(range)
     setDraftPresetId(presetId)
     if (!actions) {
@@ -159,7 +189,7 @@ const DateRangePickerComposite = ({
 
   const handleReset = (): void => {
     if (defaultPreset) {
-      const range = computePresetRange(defaultPreset.duration)
+      const range = computePresetRange(defaultPreset.duration, maxValue)
       setDraftValue(range)
       setDraftPresetId(defaultPreset.id)
       commitRange(range, defaultPreset.id)
@@ -204,7 +234,15 @@ const DateRangePickerComposite = ({
   ) : null
 
   const dateFieldContent = showDateField ? (
-    <div className={compositeStyles['date-range-field']}>
+    <div
+      className={compositeStyles['date-range-field']}
+      onFocus={() => {
+        isEditingFieldRef.current = true
+      }}
+      onBlur={() => {
+        isEditingFieldRef.current = false
+      }}
+    >
       <DateRangeInputGroup />
     </div>
   ) : null
@@ -233,6 +271,7 @@ const DateRangePickerComposite = ({
   const dateRangePickerProps = {
     ...restProps,
     value: draftValue,
+    maxValue,
     onChange: handleDraftChange,
     isInvalid: Boolean(error),
     isRequired,

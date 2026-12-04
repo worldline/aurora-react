@@ -2,6 +2,7 @@ import { getLocalTimeZone, parseDate, today } from '@internationalized/date'
 import { announce } from '@react-aria/live-announcer'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { DateValue } from 'react-aria-components'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { DateRangePicker, type DateRangePreset } from '.'
@@ -497,6 +498,141 @@ describe('DateRangePicker Component', () => {
       await user.click(screen.getByRole('option', { name: 'Last week' }))
 
       expect(handlePresetSelect).toHaveBeenCalledWith('last-week')
+    })
+
+    test('should end preset range at maxValue when maxValue is in the past', async () => {
+      const user = userEvent.setup()
+      const handleChange = vi.fn()
+      const maxValue = today(getLocalTimeZone()).subtract({ days: 10 })
+      render(
+        <DateRangePicker
+          aria-label={LABEL}
+          presets={MOCK_PRESETS}
+          maxValue={maxValue}
+          onChange={handleChange}
+          triggerAriaLabel="Select date range"
+        />,
+      )
+
+      await user.click(
+        screen.getByRole('button', { name: 'Select date range' }),
+      )
+      await user.click(screen.getByRole('option', { name: 'Last week' }))
+
+      expect(handleChange).toHaveBeenCalledTimes(1)
+      const [range] = handleChange.mock.calls[0] as [
+        { start: DateValue; end: DateValue },
+      ]
+      expect(range.end.compare(maxValue)).toBe(0)
+      expect(range.start.compare(maxValue.subtract({ weeks: 1 }))).toBe(0)
+    })
+
+    test('should cap a date typed past maxValue to maxValue', async () => {
+      const user = userEvent.setup()
+      const handleChange = vi.fn()
+      const maxValue = parseDate('2026-03-20')
+      render(
+        <DateRangePicker
+          aria-label={LABEL}
+          presets={MOCK_PRESETS}
+          maxValue={maxValue}
+          defaultValue={{
+            start: parseDate('2026-03-16'),
+            end: maxValue,
+          }}
+          onChange={handleChange}
+          triggerAriaLabel="Select date range"
+        />,
+      )
+
+      await user.click(
+        screen.getByRole('button', { name: 'Select date range' }),
+      )
+      const daySpinButtons = screen.getAllByRole('spinbutton', { name: /day/i })
+      await user.click(daySpinButtons[1])
+      await user.keyboard('{ArrowUp}')
+
+      expect(handleChange).toHaveBeenCalled()
+      const [range] = handleChange.mock.lastCall as [{ end: DateValue }]
+      expect(range.end.compare(maxValue)).toBe(0)
+    })
+
+    test('should keep the popover open while typing in the date field', async () => {
+      const user = userEvent.setup()
+      render(
+        <DateRangePicker
+          aria-label={LABEL}
+          presets={MOCK_PRESETS}
+          defaultValue={{
+            start: parseDate('2026-03-16'),
+            end: parseDate('2026-03-20'),
+          }}
+          triggerAriaLabel="Select date range"
+        />,
+      )
+
+      await user.click(
+        screen.getByRole('button', { name: 'Select date range' }),
+      )
+      await user.click(screen.getAllByRole('spinbutton', { name: /day/i })[1])
+      await user.keyboard('{ArrowUp}')
+
+      expect(
+        screen.getAllByRole('spinbutton', { name: /day/i })[1],
+      ).toBeVisible()
+    })
+
+    test('should display maxValue when a date typed past it with actions', async () => {
+      const user = userEvent.setup()
+      const maxValue = parseDate('2026-03-20')
+      render(
+        <DateRangePicker
+          aria-label={LABEL}
+          presets={MOCK_PRESETS}
+          actions={MOCK_ACTIONS}
+          defaultPreset={MOCK_DEFAULT_PRESET}
+          maxValue={maxValue}
+          defaultValue={{
+            start: parseDate('2026-03-16'),
+            end: maxValue,
+          }}
+          triggerAriaLabel="Select date range"
+        />,
+      )
+
+      await user.click(
+        screen.getByRole('button', { name: 'Select date range' }),
+      )
+      const daySpinButtons = screen.getAllByRole('spinbutton', { name: /day/i })
+      await user.click(daySpinButtons[1])
+      await user.keyboard('{ArrowUp}')
+
+      expect(
+        screen.getAllByRole('spinbutton', { name: /day/i })[1],
+      ).toHaveTextContent('20')
+    })
+
+    test('should end preset range at today when maxValue is in the future', async () => {
+      const user = userEvent.setup()
+      const handleChange = vi.fn()
+      const todayDate = today(getLocalTimeZone())
+      render(
+        <DateRangePicker
+          aria-label={LABEL}
+          presets={MOCK_PRESETS}
+          maxValue={todayDate.add({ days: 10 })}
+          onChange={handleChange}
+          triggerAriaLabel="Select date range"
+        />,
+      )
+
+      await user.click(
+        screen.getByRole('button', { name: 'Select date range' }),
+      )
+      await user.click(screen.getByRole('option', { name: 'Last week' }))
+
+      const [range] = handleChange.mock.calls[0] as [{ end: DateValue }]
+      expect(range.end.compare(todayDate)).toBe(0)
     })
 
     test('should render action buttons when actions are provided', async () => {
