@@ -1,0 +1,38 @@
+.legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--au-spacing-xs) var(--au-spacing-md);
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--au-spacing-xs);
+}
+
+.table .item {
+  justify-content: space-between;
+  padding: var(--au-spacing-xs) var(--au-spacing-none);
+  border-bottom: var(--au-border-width-thin) solid
+    var(--au-border-divider-light);
+}
+
+.table .item:last-child {
+  border-bottom: none;
+}

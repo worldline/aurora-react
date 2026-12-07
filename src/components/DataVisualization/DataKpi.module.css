@@ -1,0 +1,40 @@
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--au-spacing-md);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--au-spacing-xs);
+}
+
+.tooltip-trigger {
+  display: flex;
+  align-items: center;
+  min-height: unset;
+  padding: 0;
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  gap: var(--au-spacing-md) var(--au-spacing-4xl);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--au-spacing-xs);
+}
+
+.value {
+  margin: 0;
+}

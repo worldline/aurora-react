@@ -33,6 +33,13 @@ export {
   type DataTableSectionHeaderProps,
   type FixedColumnProps,
 } from './DataTable'
+export {
+  DataVisualization,
+  type DataVisualizationSeries,
+  type DataKpiMetric,
+  type DataLegendStyle,
+  type DataSeriesVariant,
+} from './DataVisualization'
 export { Divider } from './Divider'
 export { FeaturedIcon } from './FeaturedIcon'
 export { FilterGroup, FilterItem } from './Filter'

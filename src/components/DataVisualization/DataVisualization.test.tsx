@@ -1,0 +1,240 @@
+import { render, screen, within } from '@testing-library/react'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+
+import {
+  DataVisualization,
+  type DataVisualizationSeries,
+} from './DataVisualization'
+
+interface MockedChartProps {
+  option: {
+    series: Array<{ name: string; lineStyle: { type: string } }>
+    tooltip: { formatter: (params: Array<{ dataIndex: number }>) => string }
+  }
+}
+
+const capturedProps = vi.hoisted(() => ({
+  current: undefined as MockedChartProps | undefined,
+}))
+
+vi.mock('echarts-for-react/lib/core', () => ({
+  default: (props: MockedChartProps) => {
+    capturedProps.current = props
+    return <div data-testid="echarts" />
+  },
+}))
+
+// Design tokens are not loaded in jsdom, so the colors cannot be resolved
+vi.mock('./useChartColors', () => ({
+  useChartColors: () => ({
+    series: {
+      primary: '#00a693',
+      secondary: '#0057b8',
+      tertiary: '#b8860b',
+      quaternary: '#8a2be2',
+      reference: '#888888',
+    },
+    axisLabel: '#444444',
+    gridLine: '#dddddd',
+  }),
+}))
+
+const categories = ['Mon', 'Tue', 'Wed']
+
+const series: Array<DataVisualizationSeries> = [
+  { name: 'Current', variant: 'primary', values: [100, 200, 300] },
+  { name: 'Past', variant: 'reference', values: [90, 180, 270] },
+]
+
+const getChartProps = (): MockedChartProps => {
+  if (!capturedProps.current) {
+    throw new Error('The chart has not been rendered')
+  }
+  return capturedProps.current
+}
+
+describe('DataVisualization', () => {
+  beforeEach(() => {
+    capturedProps.current = undefined
+  })
+
+  describe('chart', () => {
+    test('should expose the chart with an accessible name', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+        />,
+      )
+
+      expect(
+        screen.getByRole('figure', { name: 'Weekly activity' }),
+      ).toBeInTheDocument()
+    })
+
+    test('should draw one line per series, dashed for the reference', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+        />,
+      )
+
+      const lines = getChartProps().option.series
+
+      expect(lines.map((line) => line.name)).toEqual(['Current', 'Past'])
+      expect(lines.map((line) => line.lineStyle.type)).toEqual([
+        'solid',
+        'dashed',
+      ])
+    })
+
+    test('should expose the data in an accessible table', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+        />,
+      )
+
+      const table = screen.getByRole('table', { name: 'Weekly activity' })
+      const tuesdayRow = within(table).getByRole('row', { name: /Tue/ })
+
+      expect(
+        within(tuesdayRow).getByRole('cell', { name: '200' }),
+      ).toBeInTheDocument()
+      expect(
+        within(tuesdayRow).getByRole('cell', { name: '180' }),
+      ).toBeInTheDocument()
+    })
+
+    test('should format values with formatValue', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+          formatValue={(value) => `${String(value)} €`}
+        />,
+      )
+
+      expect(screen.getAllByRole('cell', { name: '100 €' })).toHaveLength(1)
+    })
+  })
+
+  describe('tooltip', () => {
+    test('should render the category and every series for the hovered point', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+        />,
+      )
+
+      const markup = getChartProps().option.tooltip.formatter([
+        { dataIndex: 1 },
+      ])
+
+      expect(markup).toContain('Tue')
+      expect(markup).toContain('Current')
+      expect(markup).toContain('200')
+      expect(markup).toContain('Past')
+      expect(markup).toContain('180')
+    })
+
+    test('should render nothing when no point is hovered', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+        />,
+      )
+
+      expect(getChartProps().option.tooltip.formatter([])).toBe('')
+    })
+  })
+
+  describe('legend', () => {
+    test('should list every series by default', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+        />,
+      )
+
+      const legend = screen.getByRole('list')
+
+      expect(within(legend).getAllByRole('listitem')).toHaveLength(2)
+      expect(within(legend).getByText('Current')).toBeInTheDocument()
+      expect(within(legend).getByText('Past')).toBeInTheDocument()
+    })
+
+    test('should hide the legend when showLegend is false', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+          showLegend={false}
+        />,
+      )
+
+      expect(screen.queryByRole('list')).not.toBeInTheDocument()
+    })
+
+    test('should support the table style', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+          legendStyle="table"
+        />,
+      )
+
+      expect(screen.getByRole('list')).toHaveAttribute('data-style', 'table')
+    })
+  })
+
+  describe('kpi', () => {
+    test('should not render a KPI by default', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+        />,
+      )
+
+      expect(screen.queryByText('KPI title')).not.toBeInTheDocument()
+    })
+
+    test('should render the KPI title and its metrics', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+          kpi={{
+            title: 'KPI title',
+            metrics: [
+              { label: 'Current', value: '€11,557.73' },
+              { label: 'Past', value: '€10,231.43' },
+            ],
+          }}
+        />,
+      )
+
+      expect(screen.getByText('KPI title')).toBeInTheDocument()
+      expect(screen.getByText('€11,557.73')).toBeInTheDocument()
+      expect(screen.getByText('€10,231.43')).toBeInTheDocument()
+    })
+  })
+})

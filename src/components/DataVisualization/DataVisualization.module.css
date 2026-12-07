@@ -1,0 +1,10 @@
+.chart {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  gap: var(--au-spacing-xl);
+}
+
+.canvas {
+  width: 100%;
+}

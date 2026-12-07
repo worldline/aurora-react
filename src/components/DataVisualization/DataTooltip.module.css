@@ -1,0 +1,29 @@
+.tooltip {
+  display: flex;
+  flex-direction: column;
+  min-width: 233px;
+  padding: var(--au-spacing-xs) var(--au-spacing-sm);
+  gap: var(--au-spacing-sm);
+  background-color: var(--au-surface-glass-dark);
+  border-radius: var(--au-radius-sm);
+  box-shadow: var(--au-elevation-content-overlay);
+  backdrop-filter: blur(var(--au-blur-glass));
+}
+
+.tooltip .text {
+  color: var(--au-content-invert-static);
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--au-spacing-xs);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px var(--au-spacing-md);
+}
