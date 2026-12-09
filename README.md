@@ -10,6 +10,7 @@ and Storybook.
   - [Installation](#installation)
   - [Import CSS files](#import-css-files)
   - [Import components](#import-components)
+  - [Theming (light and dark)](#theming-light-and-dark)
   - [SSR configuration](#ssr-configuration-react-router-v7--vite)
 - [Contributing](#contributing)
   - [Local Development](#local-development)
@@ -79,6 +80,56 @@ Components are available as named exports from the
 import { Button, Card } from '@worldline/aurora-react/components'
 ```
 
+### Theming (light and dark)
+
+Aurora ships a **light** and a **dark** theme. A theme is applied by putting its
+class name, `light` or `dark`, on an ancestor element of your Aurora components.
+The class is usually set on `<html>`, so it also covers portaled content such as
+modals, popovers, tooltips and toasts, which render outside your app's root
+element.
+
+```html
+<html class="dark">
+  ...
+</html>
+```
+
+**A theme class is required.** The semantic tokens (`--au-surface-*`,
+`--au-content-*`, `--au-border-*`, and so on) are only defined under `.light`
+and `.dark`. There is no default on `:root` and no `prefers-color-scheme`
+fallback. Without one of the two classes, those variables are undefined and
+components render without their colors.
+
+Aurora does not choose a theme or store the user's preference. Your application
+owns that. For example, to follow the operating system setting:
+
+```ts
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)')
+
+const applyTheme = (isDark: boolean): void => {
+  document.documentElement.classList.toggle('dark', isDark)
+  document.documentElement.classList.toggle('light', !isDark)
+}
+
+applyTheme(prefersDark.matches)
+prefersDark.addEventListener('change', (event) => applyTheme(event.matches))
+```
+
+Notes:
+
+- Use **only one** of the two classes at a time, and swap them to switch themes.
+  No other change is needed because components read everything from CSS custom
+  properties.
+- Outside Aurora components, use the same tokens so your own UI follows the
+  active theme, for example
+  `background-color: var(--au-surface-page); color: var(--au-content-primary);`.
+- With SSR, the server cannot know the user's preference. Set the class from a
+  cookie on the server, or from a small inline script in `<head>` that runs
+  before first paint. Otherwise users may see a flash of the wrong theme.
+- Non-themed tokens (spacing, radius, typography, motion) are defined on `:root`
+  and are the same in both themes. Layout and typography tokens also adapt to
+  the viewport width through media queries; this needs no setup.
+
 ### SSR configuration (React Router v7 / Vite)
 
 When rendering Aurora components on the server side (SSR), add the following
@@ -110,6 +161,12 @@ npm run dev         # http://localhost:5173
 # Start Storybook
 npm run storybook   # http://localhost:6006
 ```
+
+Storybook applies the theme through the **Theme** toolbar menu (dark by
+default), which sets the `light` or `dark` class on `<html>`. Check your changes
+in both themes. Style components with the semantic design tokens (`--au-*`)
+rather than hardcoded colors, so they follow the active theme. See
+[Theming](#theming-light-and-dark).
 
 ### Testing
 
