@@ -146,6 +146,39 @@ describe('DataVisualization', () => {
       expect(markup).toContain('180')
     })
 
+    test('should label each row with its point label instead of the series name', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          showTooltipTitle={false}
+          series={[
+            {
+              name: 'Current',
+              variant: 'primary',
+              values: [100, 200, 300],
+              pointLabels: ['12 Oct', '13 Oct', '14 Oct'],
+            },
+            {
+              name: 'Past',
+              variant: 'reference',
+              values: [90, 180, 270],
+              pointLabels: ['12 Sep', '13 Sep', '14 Sep'],
+            },
+          ]}
+        />,
+      )
+
+      const markup = getChartProps().option.tooltip.formatter([
+        { dataIndex: 1 },
+      ])
+
+      expect(markup).toContain('13 Oct')
+      expect(markup).toContain('13 Sep')
+      expect(markup).not.toContain('Current')
+      expect(markup).not.toContain('Past')
+    })
+
     test('should render nothing when no point is hovered', () => {
       render(
         <DataVisualization

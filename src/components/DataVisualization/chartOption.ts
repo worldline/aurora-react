@@ -20,6 +20,11 @@ export interface DataVisualizationSeries {
    * One value per category
    */
   values: Array<number>
+  /**
+   * Optional label per category, displayed in the tooltip instead of the
+   * series name (e.g. the date of each point when series cover different periods)
+   */
+  pointLabels?: Array<string>
 }
 
 interface BuildLineChartOptionParams {

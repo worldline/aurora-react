@@ -153,3 +153,39 @@ export const WithoutLegend: Story = {
     showLegend: false,
   },
 }
+
+export const WithPointLabels: Story = {
+  args: {
+    showTooltipTitle: false,
+    series: [
+      {
+        name: 'Current period',
+        variant: 'primary',
+        values: [320, 150, 105, 225, 160, 400, 100],
+        pointLabels: [
+          '12 Oct',
+          '13 Oct',
+          '14 Oct',
+          '15 Oct',
+          '16 Oct',
+          '17 Oct',
+          '18 Oct',
+        ],
+      },
+      {
+        name: 'Previous period',
+        variant: 'reference',
+        values: [300, 200, 260, 230, 345, 200, 270],
+        pointLabels: [
+          '12 Sep',
+          '13 Sep',
+          '14 Sep',
+          '15 Sep',
+          '16 Sep',
+          '17 Sep',
+          '18 Sep',
+        ],
+      },
+    ],
+  },
+}

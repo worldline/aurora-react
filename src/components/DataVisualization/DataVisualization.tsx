@@ -93,7 +93,7 @@ const DataVisualization = ({
         <DataTooltip
           title={showTooltipTitle ? categories[categoryIndex] : undefined}
           rows={series.map((dataSeries) => ({
-            name: dataSeries.name,
+            name: dataSeries.pointLabels?.[categoryIndex] ?? dataSeries.name,
             variant: dataSeries.variant,
             value: formatValue(dataSeries.values[categoryIndex]),
           }))}
