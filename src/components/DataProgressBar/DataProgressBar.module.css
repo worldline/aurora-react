@@ -1,0 +1,63 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: var(--au-spacing-sm);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--au-size-component-md);
+}
+
+.header .label {
+  color: var(--au-content-primary);
+}
+
+/*
+ * The border is drawn as an inset shadow so the indicator, which sits on top
+ * of it, covers the full height of the surface like in the design.
+ */
+.surface {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--au-size-component-3xs);
+  background-color: var(--au-surface-neutral-low);
+  border-radius: var(--au-radius-rounded);
+  box-shadow:
+    var(--au-elevation-data-gauge),
+    inset 0 0 0 var(--au-border-width-thin) var(--au-border-neutral-low);
+}
+
+.indicator {
+  height: 100%;
+  border-radius: var(--au-radius-xs);
+}
+
+.primary {
+  background-image: var(--au-gradient-surface-data-vertical-primary);
+  box-shadow: var(--au-glow-data-primary);
+}
+
+.secondary {
+  background-image: var(--au-gradient-surface-data-vertical-secondary);
+  box-shadow: var(--au-glow-data-secondary);
+}
+
+.tertiary {
+  background-image: var(--au-gradient-surface-data-vertical-tertiary);
+  box-shadow: var(--au-glow-data-tertiary);
+}
+
+.quaternary {
+  background-image: var(--au-gradient-surface-data-vertical-quaternary);
+  box-shadow: var(--au-glow-data-quaternary);
+}
+
+.reference {
+  background-image: var(--au-gradient-surface-data-vertical-reference);
+  box-shadow: var(--au-glow-data-reference);
+}

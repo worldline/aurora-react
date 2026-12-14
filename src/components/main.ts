@@ -16,6 +16,7 @@ export { Button } from './Button'
 export { Card } from './Card'
 export { Carousel } from './Carousel'
 export { Chip, type ChipSize, type ChipType } from './Chip'
+export { DataProgressBar } from './DataProgressBar'
 export {
   DataTable,
   DataTableHeader,
