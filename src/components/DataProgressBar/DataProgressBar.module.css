@@ -17,19 +17,17 @@
 }
 
 /*
- * The border is drawn as an inset shadow so the indicator, which sits on top
- * of it, covers the full height of the surface like in the design.
+ * Like in the design, the border wraps the bar: the indicator is as tall as
+ * the size token and sits inside the border, which stays visible around it.
  */
 .surface {
-  position: relative;
   box-sizing: border-box;
   width: 100%;
-  height: var(--au-size-component-3xs);
+  height: calc(var(--au-size-component-3xs) + 2 * var(--au-border-width-thin));
   background-color: var(--au-surface-neutral-low);
+  border: var(--au-border-width-thin) solid var(--au-border-neutral-low);
   border-radius: var(--au-radius-rounded);
-  box-shadow:
-    var(--au-elevation-data-gauge),
-    inset 0 0 0 var(--au-border-width-thin) var(--au-border-neutral-low);
+  box-shadow: var(--au-elevation-data-gauge);
 }
 
 .indicator {
@@ -38,26 +36,26 @@
 }
 
 .primary {
-  background-image: var(--au-gradient-surface-data-vertical-primary);
+  background-image: var(--au-gradient-surface-data-horizontal-primary);
   box-shadow: var(--au-glow-data-primary);
 }
 
 .secondary {
-  background-image: var(--au-gradient-surface-data-vertical-secondary);
+  background-image: var(--au-gradient-surface-data-horizontal-secondary);
   box-shadow: var(--au-glow-data-secondary);
 }
 
 .tertiary {
-  background-image: var(--au-gradient-surface-data-vertical-tertiary);
+  background-image: var(--au-gradient-surface-data-horizontal-tertiary);
   box-shadow: var(--au-glow-data-tertiary);
 }
 
 .quaternary {
-  background-image: var(--au-gradient-surface-data-vertical-quaternary);
+  background-image: var(--au-gradient-surface-data-horizontal-quaternary);
   box-shadow: var(--au-glow-data-quaternary);
 }
 
 .reference {
-  background-image: var(--au-gradient-surface-data-vertical-reference);
+  background-image: var(--au-gradient-surface-data-horizontal-reference);
   box-shadow: var(--au-glow-data-reference);
 }
