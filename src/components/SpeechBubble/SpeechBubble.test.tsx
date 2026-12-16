@@ -11,6 +11,25 @@ describe('SpeechBubble', () => {
     expect(screen.getByText('What is your name?')).toBeInTheDocument()
   })
 
+  test('should wrap a question given as a string in a paragraph', () => {
+    render(<SpeechBubble variant="question">What is your name?</SpeechBubble>)
+
+    expect(screen.getByRole('paragraph')).toHaveTextContent(
+      'What is your name?',
+    )
+  })
+
+  test('should render a question given as a node as is, without a wrapping paragraph', () => {
+    render(
+      <SpeechBubble variant="question">
+        <div>What is your name?</div>
+      </SpeechBubble>,
+    )
+
+    expect(screen.getByText('What is your name?').tagName).toBe('DIV')
+    expect(screen.queryByRole('paragraph')).not.toBeInTheDocument()
+  })
+
   test('should render a system chat message with its timestamp', () => {
     render(
       <SpeechBubble author="system" variant="chat" timestamp="4 sep, 10:50">

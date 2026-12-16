@@ -24,6 +24,18 @@ export const Question: Story = {
   },
 }
 
+export const QuestionWithNodes: Story = {
+  args: {
+    variant: 'question',
+    children: (
+      <Typography element="p" textStyle="bodyMdPrimarySemibold">
+        <span>What is your </span>
+        <span>favorite color?</span>
+      </Typography>
+    ),
+  },
+}
+
 export const SystemChat: Story = {
   args: {
     author: 'system',

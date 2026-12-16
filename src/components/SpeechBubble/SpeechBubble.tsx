@@ -25,9 +25,12 @@ interface QuestionProps extends SpeechBubbleCommonProps {
    */
   variant: 'question'
   /**
-   * Question text
+   * Question content. A string is rendered as a styled paragraph. Any other
+   * node is rendered as is, so the caller owns the element and typography (for
+   * example to animate the text) and should keep the full question available
+   * to assistive technology
    */
-  children: string
+  children: ReactNode
 }
 
 interface SystemChatProps extends SpeechBubbleCommonProps {
@@ -158,9 +161,13 @@ const SpeechBubble = (props: SpeechBubbleProps): ReactElement => {
         data-author="system"
         data-variant="question"
       >
-        <Typography element="p" textStyle="bodyMdPrimarySemibold">
-          {props.children}
-        </Typography>
+        {typeof props.children === 'string' ? (
+          <Typography element="p" textStyle="bodyMdPrimarySemibold">
+            {props.children}
+          </Typography>
+        ) : (
+          props.children
+        )}
       </div>
     )
   }
