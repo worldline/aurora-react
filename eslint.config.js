@@ -21,6 +21,7 @@ export default defineConfig([
     '.vitest-reports',
     '__tests__/start-playwright-container.mjs',
     '.gitlab/npmjs/test-prepare-package.mjs',
+    '__tests__/stop-playwright-container.mjs',
     'coverage',
   ]),
   {

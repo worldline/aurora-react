@@ -38,6 +38,7 @@ coverage/
 # Vitest
 .vitest-attachments
 .vitest-reports
+test-results/
 **/__screenshots__/**/*-actual.png
 **/__screenshots__/**/*-diff.png
 
