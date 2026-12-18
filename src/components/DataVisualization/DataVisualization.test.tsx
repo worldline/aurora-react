@@ -8,8 +8,15 @@ import {
 
 interface MockedChartProps {
   option: {
-    series: Array<{ name: string; lineStyle: { type: string } }>
-    tooltip: { formatter: (params: Array<{ dataIndex: number }>) => string }
+    series: Array<{
+      name: string
+      data: Array<number>
+      lineStyle: { type: string }
+    }>
+    tooltip: {
+      show?: boolean
+      formatter: (params: Array<{ dataIndex: number }>) => string
+    }
   }
 }
 
@@ -268,6 +275,116 @@ describe('DataVisualization', () => {
       expect(screen.getByText('KPI title')).toBeInTheDocument()
       expect(screen.getByText('€11,557.73')).toBeInTheDocument()
       expect(screen.getByText('€10,231.43')).toBeInTheDocument()
+    })
+  })
+
+  describe('loading', () => {
+    const kpi = {
+      title: 'KPI title',
+      metrics: [
+        { label: 'Current', value: '€11,557.73' },
+        { label: 'Past', value: '€10,231.43' },
+      ],
+    }
+
+    test('should not be busy by default', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+        />,
+      )
+
+      expect(
+        screen.getByRole('figure', { name: 'Weekly activity' }),
+      ).toHaveAttribute('aria-busy', 'false')
+    })
+
+    test('should mark the chart as busy while loading', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+          isLoading
+        />,
+      )
+
+      expect(
+        screen.getByRole('figure', { name: 'Weekly activity' }),
+      ).toHaveAttribute('aria-busy', 'true')
+    })
+
+    test('should replace the KPI values with skeletons but keep the labels', () => {
+      const { container } = render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+          kpi={kpi}
+          isLoading
+        />,
+      )
+
+      expect(screen.getByText('KPI title')).toBeInTheDocument()
+      expect(
+        screen.getAllByRole('term').map((term) => term.textContent),
+      ).toEqual(['Current', 'Past'])
+      expect(screen.queryByText('€11,557.73')).not.toBeInTheDocument()
+      expect(screen.queryByText('€10,231.43')).not.toBeInTheDocument()
+      expect(
+        container.querySelectorAll('[aria-hidden="true"].shape'),
+      ).toHaveLength(2)
+    })
+
+    test('should draw empty lines and not expose the data while loading', () => {
+      render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+          isLoading
+        />,
+      )
+
+      expect(screen.queryByRole('table')).not.toBeInTheDocument()
+      expect(getChartProps().option.series.map((line) => line.data)).toEqual([
+        [0, 0, 0],
+        [0, 0, 0],
+      ])
+      expect(getChartProps().option.tooltip).toEqual({ show: false })
+    })
+
+    test('should show the data again when loading is over', () => {
+      const { rerender } = render(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+          kpi={kpi}
+          isLoading
+        />,
+      )
+
+      rerender(
+        <DataVisualization
+          label="Weekly activity"
+          categories={categories}
+          series={series}
+          kpi={kpi}
+          isLoading={false}
+        />,
+      )
+
+      expect(screen.getByText('€11,557.73')).toBeInTheDocument()
+      expect(
+        screen.getByRole('table', { name: 'Weekly activity' }),
+      ).toBeInTheDocument()
+      expect(getChartProps().option.series.map((line) => line.data)).toEqual([
+        [100, 200, 300],
+        [90, 180, 270],
+      ])
     })
   })
 })

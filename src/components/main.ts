@@ -94,6 +94,7 @@ export { Tooltip, TooltipTrigger, type TooltipAlignment } from './Tooltip'
 export { Pressable } from './Pressable'
 export { ProgressCircle } from './Progress/ProgressCircle'
 export { SegmentedControl, SegmentedControls } from './SegmentedControls'
+export { Skeleton, type SkeletonType } from './Skeleton'
 export { SpeechBubble, type SpeechBubbleProps } from './SpeechBubble'
 export {
   Spinner,

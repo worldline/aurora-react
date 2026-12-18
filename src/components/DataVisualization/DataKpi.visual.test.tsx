@@ -18,6 +18,15 @@ describe('DataKpi', () => {
       await expect(document.querySelector('body')).toMatchScreenshot()
     })
 
+    test('loading', async () => {
+      await render(
+        <DataKpi title="KPI title" metrics={metrics} isLoading />,
+        theme,
+      )
+
+      await expect(document.querySelector('body')).toMatchScreenshot()
+    })
+
     test('with tooltip', async () => {
       await render(
         <DataKpi

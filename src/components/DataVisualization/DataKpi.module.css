@@ -29,6 +29,11 @@
   flex-direction: column;
 }
 
+/* Space between the label and the value skeleton, as designed */
+.metric-loading {
+  gap: var(--au-dimension-8);
+}
+
 .label {
   display: flex;
   align-items: center;

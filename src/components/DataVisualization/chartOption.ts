@@ -32,8 +32,14 @@ interface BuildLineChartOptionParams {
   series: Array<DataVisualizationSeries>
   colors: ChartColors
   renderTooltip: (categoryIndex: number) => string
+  /**
+   * Draw the empty frame of the chart (fixed y axis, flat lines, no tooltip)
+   */
+  isLoading?: boolean
 }
 
+const LOADING_Y_AXIS_MAX = 500
+const LOADING_Y_AXIS_INTERVAL = 100
 const LINE_WIDTH = 2
 const LINE_FADE_RATIO = 0.15
 const SYMBOL_SIZE = 8
@@ -89,11 +95,14 @@ const buildXAxisOption = (
   },
 })
 
-const buildYAxisOption = ({
-  axisLabel,
-  gridLine,
-}: ChartColors): EChartsCoreOption => ({
+const buildYAxisOption = (
+  { axisLabel, gridLine }: ChartColors,
+  isLoading: boolean,
+): EChartsCoreOption => ({
   type: 'value',
+  ...(isLoading
+    ? { min: 0, max: LOADING_Y_AXIS_MAX, interval: LOADING_Y_AXIS_INTERVAL }
+    : {}),
   axisLine: { show: false },
   axisTick: { show: false },
   axisLabel: {
@@ -107,10 +116,11 @@ const buildYAxisOption = ({
 const buildSeriesOption = (
   dataSeries: DataVisualizationSeries,
   { series: seriesColors }: ChartColors,
+  isLoading: boolean,
 ): EChartsCoreOption => ({
   name: dataSeries.name,
   type: 'line',
-  data: dataSeries.values,
+  data: isLoading ? dataSeries.values.map(() => 0) : dataSeries.values,
   smooth: true,
   showSymbol: false,
   symbolSize: SYMBOL_SIZE,
@@ -127,6 +137,7 @@ const buildLineChartOption = ({
   series,
   colors,
   renderTooltip,
+  isLoading = false,
 }: BuildLineChartOptionParams): EChartsCoreOption => ({
   animation: false,
   grid: {
@@ -137,10 +148,14 @@ const buildLineChartOption = ({
     outerBoundsMode: 'same',
     outerBoundsContain: 'axisLabel',
   },
-  tooltip: buildTooltipOption(colors, renderTooltip),
+  tooltip: isLoading
+    ? { show: false }
+    : buildTooltipOption(colors, renderTooltip),
   xAxis: buildXAxisOption(colors, categories),
-  yAxis: buildYAxisOption(colors),
-  series: series.map((dataSeries) => buildSeriesOption(dataSeries, colors)),
+  yAxis: buildYAxisOption(colors, isLoading),
+  series: series.map((dataSeries) =>
+    buildSeriesOption(dataSeries, colors, isLoading),
+  ),
 })
 
 export { buildLineChartOption }

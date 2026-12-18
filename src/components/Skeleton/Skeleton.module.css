@@ -1,0 +1,119 @@
+.skeleton {
+  box-sizing: border-box;
+}
+
+/* Animated placeholder surface */
+.shape {
+  background-image: linear-gradient(
+    -90deg,
+    var(--au-skeleton-background) 0%,
+    var(--au-skeleton-highlight) 50%,
+    var(--au-skeleton-background) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: var(--au-radius-xs);
+  animation-name: shimmer;
+  animation-duration: var(--au-skeleton-duration);
+  animation-timing-function: var(--au-skeleton-easing);
+  animation-iteration-count: var(--au-skeleton-iteration);
+  animation-delay: var(--au-skeleton-delay);
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Simple shapes */
+.type-circle {
+  width: var(--au-size-icon-2xl);
+  height: var(--au-size-icon-2xl);
+  border-radius: var(--au-radius-rounded);
+}
+
+.type-rectangle {
+  width: 180px;
+  height: var(--au-size-component-sm);
+}
+
+/* Composed shapes */
+.type-text {
+  display: flex;
+  flex-direction: column;
+  width: 180px;
+  gap: var(--au-spacing-2xs);
+}
+
+.text-line-title {
+  height: var(--au-size-component-sm);
+}
+
+.text-line-body {
+  width: 78%;
+  height: var(--au-size-component-xs);
+}
+
+.text-line-end {
+  width: 55%;
+  height: var(--au-size-component-xs);
+}
+
+.type-list-item,
+.type-avatar-text {
+  display: flex;
+  align-items: flex-start;
+  width: 232px;
+  gap: var(--au-spacing-xs);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--au-spacing-2xs);
+  flex: 1;
+}
+
+.type-list-item .leading {
+  flex: none;
+  width: var(--au-size-component-xs);
+  height: var(--au-size-component-xs);
+}
+
+.type-list-item .line-title {
+  height: var(--au-size-component-xs);
+}
+
+.type-list-item .line-subtitle {
+  width: 70%;
+  height: 14px;
+}
+
+.type-avatar-text .leading {
+  flex: none;
+  width: var(--au-size-icon-2xl);
+  height: var(--au-size-icon-2xl);
+  border-radius: var(--au-radius-rounded);
+}
+
+.type-avatar-text .line-title {
+  height: var(--au-size-component-sm);
+}
+
+.type-avatar-text .line-subtitle {
+  width: 57%;
+  height: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shape {
+    background-color: var(--au-skeleton-background);
+    background-image: none;
+    animation: none;
+  }
+}

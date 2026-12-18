@@ -60,6 +60,11 @@ interface DataVisualizationProps {
    */
   formatValue?: (value: number) => string
   /**
+   * Show the loading state: skeletons replace the KPI values and the chart is
+   * drawn empty. The data is not exposed until loading is over.
+   */
+  isLoading?: boolean
+  /**
    * Additional class on the root element
    */
   className?: string
@@ -79,6 +84,7 @@ const DataVisualization = ({
   showTooltipTitle = true,
   height = DEFAULT_HEIGHT,
   formatValue = formatNumber,
+  isLoading = false,
   className,
 }: DataVisualizationProps) => {
   const colors = useChartColors()
@@ -100,12 +106,22 @@ const DataVisualization = ({
         />,
       )
 
-    return buildLineChartOption({ categories, series, colors, renderTooltip })
-  }, [categories, series, colors, formatValue, showTooltipTitle])
+    return buildLineChartOption({
+      categories,
+      series,
+      colors,
+      renderTooltip,
+      isLoading,
+    })
+  }, [categories, series, colors, formatValue, showTooltipTitle, isLoading])
 
   return (
-    <figure className={cn(styles.chart, className)} aria-label={label}>
-      {kpi && <DataKpi {...kpi} />}
+    <figure
+      className={cn(styles.chart, className)}
+      aria-label={label}
+      aria-busy={isLoading}
+    >
+      {kpi && <DataKpi {...kpi} isLoading={isLoading} />}
       <div className={styles.canvas} style={{ height }} aria-hidden="true">
         {option && (
           <ReactEChartsCore
@@ -122,12 +138,14 @@ const DataVisualization = ({
           items={series.map(({ name, variant }) => ({ name, variant }))}
         />
       )}
-      <DataVisualizationTable
-        label={label}
-        categories={categories}
-        series={series}
-        formatValue={formatValue}
-      />
+      {!isLoading && (
+        <DataVisualizationTable
+          label={label}
+          categories={categories}
+          series={series}
+          formatValue={formatValue}
+        />
+      )}
     </figure>
   )
 }

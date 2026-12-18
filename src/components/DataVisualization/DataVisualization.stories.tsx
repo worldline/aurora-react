@@ -1,4 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
+import { expect, userEvent, within } from 'storybook/test'
+
+import { Button } from '@/components/Button'
 
 import { DataVisualization } from './DataVisualization'
 
@@ -64,6 +68,77 @@ export const WithKpiTooltip: Story = {
         { label: 'Past', variant: 'reference', value: '10,231.43' },
       ],
     },
+  },
+}
+
+/**
+ * While the data is being fetched, the KPI values are replaced by skeletons
+ * and the chart keeps its axes without any data. The figure is flagged with
+ * `aria-busy` and the data table is not exposed until loading is over.
+ */
+export const Loading: Story = {
+  args: {
+    isLoading: true,
+    kpi: {
+      title: 'Total transactions',
+      tooltip: 'Total amount over the selected period',
+      tooltipTriggerAriaLabel: 'More information about total transactions',
+      metrics: [
+        { label: 'Last 7 days', variant: 'primary', value: '11,557.73' },
+        { label: 'Previous period', variant: 'reference', value: '10,231.43' },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    await expect(
+      canvas.getByRole('figure', { name: 'Weekly activity' }),
+    ).toHaveAttribute('aria-busy', 'true')
+    await expect(canvas.queryByText('11,557.73')).not.toBeInTheDocument()
+    await expect(canvas.queryByRole('table')).not.toBeInTheDocument()
+  },
+}
+
+export const LoadingToContent: Story = {
+  render: function Render(args) {
+    const [isLoading, setIsLoading] = useState(true)
+
+    return (
+      <div
+        style={{
+          width: '100%',
+          minWidth: '466px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 16,
+        }}
+      >
+        <Button
+          variant="secondary"
+          onPress={() => {
+            setIsLoading((previous) => !previous)
+          }}
+        >
+          {isLoading ? 'Show data' : 'Show loading'}
+        </Button>
+        <DataVisualization {...args} isLoading={isLoading} />
+      </div>
+    )
+  },
+  args: Loading.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const figure = canvas.getByRole('figure', { name: 'Weekly activity' })
+    await expect(figure).toHaveAttribute('aria-busy', 'true')
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }))
+
+    await expect(figure).toHaveAttribute('aria-busy', 'false')
+    await expect(canvas.getByText('11,557.73')).toBeInTheDocument()
+    await expect(
+      canvas.getByRole('table', { name: 'Weekly activity' }),
+    ).toBeInTheDocument()
   },
 }
 
