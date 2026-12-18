@@ -47,14 +47,16 @@ const ModalActions = ({
           {secondaryAction.label}
         </Button>
       ) : null}
-      <Button
-        variant="primary"
-        size="small"
-        onPress={primaryAction?.action}
-        className={buttonClassName}
-      >
-        {primaryAction?.label}
-      </Button>
+      {primaryAction ? (
+        <Button
+          variant="primary"
+          size="small"
+          onPress={primaryAction.action}
+          className={buttonClassName}
+        >
+          {primaryAction.label}
+        </Button>
+      ) : null}
     </div>
   )
 }

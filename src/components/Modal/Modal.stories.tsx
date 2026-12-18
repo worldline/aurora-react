@@ -205,6 +205,43 @@ export const WithoutSecondaryActionLeft: Story = {
   render: (args) => <ModalWithTrigger {...args} />,
 }
 
+const longContentParagraphs = Array.from(
+  { length: 30 },
+  (_, index) =>
+    `Paragraph ${String(index + 1)} of a content taller than the screen.`,
+)
+
+export const LongContent: Story = {
+  args: {
+    alignment: 'center',
+    primaryAction: { label: 'Confirm', action: () => undefined },
+    secondaryAction: { label: 'Cancel', action: () => undefined },
+    children: (
+      <>
+        {longContentParagraphs.map((paragraph) => (
+          <Typography
+            key={paragraph}
+            element="p"
+            textStyle="bodyMd"
+            textColor="contentPrimary"
+          >
+            {paragraph}
+          </Typography>
+        ))}
+      </>
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'When the content is taller than the screen, the header and the actions stay visible and only the content scrolls.',
+      },
+    },
+  },
+  render: (args) => <ModalWithTrigger {...args} />,
+}
+
 export const LeftActionsAlignment: Story = {
   args: {
     alignment: 'left',

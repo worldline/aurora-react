@@ -38,6 +38,7 @@
   flex-direction: column;
   width: 100%;
   max-width: var(--au-screen-content-max-width-sm);
+  max-height: 100%;
 }
 
 .modal-center {
@@ -95,6 +96,7 @@
 .dialog {
   display: flex;
   flex-direction: column;
+  min-height: 0;
   background: var(--au-surface-neutral-low);
   border: var(--au-border-width-thin) solid var(--au-border-neutral-low);
   border-radius: var(--au-radius-sm);

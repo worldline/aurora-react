@@ -17,6 +17,7 @@ const {
   WithoutSecondaryActionLeft,
   LeftActionsAlignment,
   RightActionsAlignment,
+  LongContent,
 } = composeStories(modalStories)
 
 const openModal = async () => {
@@ -41,6 +42,15 @@ describe('Modal', () => {
     test('right aligned', async () => {
       await render(<RightAligned />, theme)
       await openModal()
+      await expect(document.querySelector('body')).toMatchScreenshot()
+    })
+
+    test('long content keeps the actions visible', async () => {
+      await render(<LongContent />, theme)
+      await openModal()
+      await expect
+        .element(page.getByRole('button', { name: 'Confirm' }))
+        .toBeInViewport()
       await expect(document.querySelector('body')).toMatchScreenshot()
     })
 

@@ -88,6 +88,7 @@ export {
   type ModalActionsProps,
   type ModalProps,
 } from './Modal'
+export { NpsScore, type NpsScoreCommentPlaceholders } from './NpsScore'
 export { Popover } from './Popover'
 export { TextArea, type TextAreaProps } from './Form/TextArea'
 export { Tooltip, TooltipTrigger, type TooltipAlignment } from './Tooltip'

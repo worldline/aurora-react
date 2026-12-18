@@ -303,4 +303,13 @@ describe('ModalActions', () => {
 
     expect(handleSecondaryAction).toHaveBeenCalledTimes(1)
   })
+
+  test('should not render an empty primary button when primaryAction is not provided', () => {
+    render(
+      <ModalActions secondaryAction={{ label: 'Close', action: vi.fn() }} />,
+    )
+
+    expect(screen.queryByRole('button', { name: '' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+  })
 })
